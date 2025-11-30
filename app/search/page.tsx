@@ -1,19 +1,28 @@
-"use client"; // Add this directive at the top
+"use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation"; // Use next/navigation for App Router
+import { useRouter } from "next/navigation";
 import { SearchTripsParams, Trip } from "../types";
 import { apiClient } from "../lib/api";
-import TripSearch from "../components/TripSearch"; // If you have a separate component
+import {
+  MapPin,
+  Calendar,
+  Search as SearchIcon,
+  Users,
+  Bus,
+  Clock,
+} from "lucide-react";
 
 export default function SearchPage() {
   const router = useRouter();
+
   const [searchParams, setSearchParams] = useState<SearchTripsParams>({
     originCity: "",
     destinationCity: "",
     departureDate: "",
     passengerCount: "1",
   });
+
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -35,100 +44,132 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#fff0f3] py-32 px-4">
+      <div className="max-w-4xl mx-auto">
         {/* Search Form */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+        <div className="bg-white border border-[#ffdee6] shadow-sm rounded-xl p-8 mb-10">
+          <h1 className="text-3xl font-bold text-[#ff4d6d] mb-6">
+            Search for Bus Trips
+          </h1>
+
           <form
             onSubmit={handleSearch}
-            className="grid grid-cols-1 md:grid-cols-4 gap-4"
+            className="grid grid-cols-1 md:grid-cols-4 gap-6"
           >
+            {/* Origin */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-[#ff4d6d] mb-1">
                 From
               </label>
-              <input
-                type="text"
-                value={searchParams.originCity}
-                onChange={(e) =>
-                  setSearchParams((prev) => ({
-                    ...prev,
-                    originCity: e.target.value,
-                  }))
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Departure city"
-                required
-              />
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 text-[#ff8fa3] w-5 h-5" />
+                <input
+                  type="text"
+                  value={searchParams.originCity}
+                  onChange={(e) =>
+                    setSearchParams((prev) => ({
+                      ...prev,
+                      originCity: e.target.value,
+                    }))
+                  }
+                  className="w-full pl-10 px-3 py-2 border border-[#ffdee6] rounded-lg 
+                  focus:outline-none focus:ring-2 focus:ring-[#ff8fa3]"
+                  placeholder="Departure city"
+                  required
+                />
+              </div>
             </div>
 
+            {/* Destination */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-[#ff4d6d] mb-1">
                 To
               </label>
-              <input
-                type="text"
-                value={searchParams.destinationCity}
-                onChange={(e) =>
-                  setSearchParams((prev) => ({
-                    ...prev,
-                    destinationCity: e.target.value,
-                  }))
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Destination city"
-                required
-              />
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 text-[#ff8fa3] w-5 h-5" />
+                <input
+                  type="text"
+                  value={searchParams.destinationCity}
+                  onChange={(e) =>
+                    setSearchParams((prev) => ({
+                      ...prev,
+                      destinationCity: e.target.value,
+                    }))
+                  }
+                  className="w-full pl-10 px-3 py-2 border border-[#ffdee6] rounded-lg
+                  focus:outline-none focus:ring-2 focus:ring-[#ff8fa3]"
+                  placeholder="Destination city"
+                  required
+                />
+              </div>
             </div>
 
+            {/* Date */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-[#ff4d6d] mb-1">
                 Departure Date
               </label>
-              <input
-                type="date"
-                value={searchParams.departureDate}
-                onChange={(e) =>
-                  setSearchParams((prev) => ({
-                    ...prev,
-                    departureDate: e.target.value,
-                  }))
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-                min={new Date().toISOString().split("T")[0]}
-              />
+              <div className="relative">
+                <Calendar className="absolute left-3 top-3 text-[#ff8fa3] w-5 h-5" />
+                <input
+                  type="date"
+                  value={searchParams.departureDate}
+                  onChange={(e) =>
+                    setSearchParams((prev) => ({
+                      ...prev,
+                      departureDate: e.target.value,
+                    }))
+                  }
+                  className="w-full pl-10 px-3 py-2 border border-[#ffdee6] rounded-lg
+                  focus:outline-none focus:ring-2 focus:ring-[#ff8fa3]"
+                  required
+                  min={new Date().toISOString().split("T")[0]}
+                />
+              </div>
             </div>
 
+            {/* Passengers */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-[#ff4d6d] mb-1">
                 Passengers
               </label>
-              <select
-                value={searchParams.passengerCount}
-                onChange={(e) =>
-                  setSearchParams((prev) => ({
-                    ...prev,
-                    passengerCount: e.target.value,
-                  }))
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {[1, 2, 3, 4, 5].map((num) => (
-                  <option key={num} value={num}>
-                    {num}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <Users className="absolute left-3 top-3 text-[#ff8fa3] w-5 h-5" />
+                <select
+                  value={searchParams.passengerCount}
+                  onChange={(e) =>
+                    setSearchParams((prev) => ({
+                      ...prev,
+                      passengerCount: e.target.value,
+                    }))
+                  }
+                  className="w-full pl-10 px-3 py-2 border border-[#ffdee6] rounded-lg
+                  focus:outline-none focus:ring-2 focus:ring-[#ff8fa3]"
+                >
+                  {[1, 2, 3, 4, 5].map((num) => (
+                    <option key={num} value={num}>
+                      {num}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
+            {/* Search Button */}
             <div className="md:col-span-4">
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                className="w-full bg-black text-white py-3 rounded-lg text-lg font-semibold
+                transition hover:opacity-90 disabled:opacity-50 flex items-center justify-center"
               >
-                {loading ? "Searching..." : "Search Trips"}
+                {loading ? (
+                  "Searching..."
+                ) : (
+                  <>
+                    <SearchIcon className="w-5 h-5 mr-2" /> Search Trips
+                  </>
+                )}
               </button>
             </div>
           </form>
@@ -136,36 +177,54 @@ export default function SearchPage() {
 
         {/* Results */}
         {trips.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900">
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-[#ff4d6d]">
               Available Trips
             </h2>
+
             {trips.map((trip) => (
-              <div key={trip.id} className="bg-white rounded-lg shadow-md p-6">
+              <div
+                key={trip.id}
+                className="bg-white border border-[#ffdee6] rounded-xl p-6 shadow-sm"
+              >
                 <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900">
+                  {/* LEFT SECTION */}
+                  <div>
+                    <h3 className="text-xl font-semibold text-gray-900">
                       {trip.route.origin.city} → {trip.route.destination.city}
                     </h3>
-                    <p className="text-gray-600">
-                      {new Date(trip.departureDate).toLocaleDateString()} at{" "}
-                      {trip.departureTime}
-                    </p>
-                    <p className="text-gray-600">
-                      Arrival: {trip.arrivalTime} • {trip.bus.name}
-                    </p>
-                    <p className="text-green-600 font-semibold">
+
+                    <div className="flex items-center text-gray-600 mt-1">
+                      <Calendar className="w-4 h-4 mr-1 text-[#ff8fa3]" />
+                      {new Date(
+                        trip.departureDate
+                      ).toLocaleDateString()} at {trip.departureTime}
+                    </div>
+
+                    <div className="flex items-center text-gray-600 mt-1">
+                      <Clock className="w-4 h-4 mr-1 text-[#ff8fa3]" />
+                      Arrival: {trip.arrivalTime}
+                    </div>
+
+                    <div className="flex items-center text-gray-600 mt-1">
+                      <Bus className="w-4 h-4 mr-1 text-[#ff8fa3]" />
+                      {trip.bus.name}
+                    </div>
+
+                    <p className="text-green-600 mt-2 font-semibold">
                       {trip.availableSeats} seats available
                     </p>
                   </div>
 
+                  {/* RIGHT SECTION */}
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-blue-600">
+                    <p className="text-3xl font-bold text-[#ff4d6d]">
                       ${trip.price}
                     </p>
+
                     <button
                       onClick={() => handleBookTrip(trip.id)}
-                      className="mt-2 bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="mt-3 bg-black text-white px-6 py-2 rounded-lg font-semibold hover:opacity-90 transition"
                     >
                       Book Now
                     </button>
@@ -176,8 +235,9 @@ export default function SearchPage() {
           </div>
         )}
 
+        {/* No Results */}
         {trips.length === 0 && !loading && (
-          <div className="text-center text-gray-500">
+          <div className="text-center text-gray-600 mt-10">
             No trips found. Try different search criteria.
           </div>
         )}

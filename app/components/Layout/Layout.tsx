@@ -24,29 +24,30 @@ export default function NavbarLayout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* 🌟 Navbar */}
-      <nav className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md fixed top-0 w-full z-50">
+      <nav
+        className="text-black fixed top-0 w-full z-50 shadow-md"
+        style={{ background: "#fff0f3" }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <Link
               href="/"
-              className="text-2xl font-extrabold tracking-tight hover:opacity-90 transition"
+              className="text-2xl font-extrabold tracking-tight hover:opacity-80 transition"
             >
               🚍 BusBooking
             </Link>
 
             {/* Desktop Menu */}
-            <div className="hidden md:flex space-x-6 items-center">
-              <Link
-                href="/"
-                className="hover:text-yellow-300 transition text-sm font-medium"
-              >
+            <div className="hidden md:flex space-x-6 items-center font-medium">
+              <Link href="/" className="hover:opacity-70 transition text-sm">
                 Home
               </Link>
+
               {isPassenger && (
                 <Link
                   href="/bookings"
-                  className="hover:text-yellow-300 transition text-sm font-medium"
+                  className="hover:opacity-70 text-sm transition"
                 >
                   My Bookings
                 </Link>
@@ -55,39 +56,48 @@ export default function NavbarLayout({ children }: LayoutProps) {
               {(isPassenger || isAdmin) && (
                 <Link
                   href="/trips"
-                  className="block text-white hover:text-yellow-300 text-sm"
-                  onClick={() => setMenuOpen(false)}
+                  className="hover:opacity-70 text-sm transition"
                 >
                   Browse Trips
                 </Link>
               )}
+              {isPassenger && (
+                <Link
+                  href="/contacts"
+                  className="hover:opacity-70 text-sm transition"
+                >
+                  Contact
+                </Link>
+              )}
+
               {isOperator && (
                 <>
                   <Link
                     href="/operator/dashboard"
-                    className="hover:text-yellow-300 transition text-sm font-medium"
+                    className="hover:opacity-70 text-sm transition"
                   >
                     Dashboard
                   </Link>
                   <Link
                     href="/operator/trips"
-                    className="hover:text-yellow-300 transition text-sm font-medium"
+                    className="hover:opacity-70 text-sm transition"
                   >
                     Manage Trips
                   </Link>
                 </>
               )}
+
               {isAdmin && (
                 <>
                   <Link
                     href="/admin/dashboard"
-                    className="hover:text-yellow-300 transition text-sm font-medium"
+                    className="hover:opacity-70 text-sm transition"
                   >
                     Admin Panel
                   </Link>
                   <Link
                     href="/bookings"
-                    className="hover:text-yellow-300 transition text-sm font-medium"
+                    className="hover:opacity-70 text-sm transition"
                   >
                     My Bookings
                   </Link>
@@ -104,21 +114,23 @@ export default function NavbarLayout({ children }: LayoutProps) {
                   {/* Avatar Button */}
                   <button
                     onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="flex items-center space-x-2 bg-white text-blue-700 rounded-full px-3 py-1 shadow-md hover:shadow-lg transition"
+                    className="flex items-center space-x-2 bg-white text-black rounded-full px-3 py-1 shadow hover:opacity-90 transition"
                   >
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center font-semibold">
+                    <div className="w-8 h-8 bg-[#ff8fa3] text-white rounded-full flex items-center justify-center font-semibold">
                       {(
                         user.firstName?.charAt(0) || user.email.charAt(0)
                       ).toUpperCase()}
                     </div>
+
                     <div className="hidden sm:block text-left">
                       <p className="text-sm font-semibold leading-none">
                         {user.firstName || user.email.split("@")[0]}
                       </p>
-                      <p className="text-xs text-gray-500 capitalize">
+                      <p className="text-xs opacity-70 capitalize">
                         {user.role}
                       </p>
                     </div>
+
                     <svg
                       className={`w-4 h-4 transform transition ${
                         dropdownOpen ? "rotate-180" : ""
@@ -136,9 +148,9 @@ export default function NavbarLayout({ children }: LayoutProps) {
                     </svg>
                   </button>
 
-                  {/* Animated Dropdown */}
+                  {/* Dropdown */}
                   <div
-                    className={`absolute right-0 mt-3 w-48 bg-white text-gray-800 rounded-md shadow-lg transform origin-top-right transition-all duration-200 ease-out ${
+                    className={`absolute right-0 mt-3 w-48 bg-white text-black rounded-md shadow-lg border border-gray-200 transform origin-top-right transition-all duration-200 ease-out ${
                       dropdownOpen
                         ? "opacity-100 scale-100"
                         : "opacity-0 scale-95 pointer-events-none"
@@ -148,7 +160,7 @@ export default function NavbarLayout({ children }: LayoutProps) {
                       <p className="text-sm font-semibold">
                         {user.firstName || user.email.split("@")[0]}
                       </p>
-                      <span className="text-xs text-gray-500 capitalize">
+                      <span className="text-xs opacity-70 capitalize">
                         {user.role}
                       </span>
                     </div>
@@ -171,13 +183,14 @@ export default function NavbarLayout({ children }: LayoutProps) {
                 <>
                   <Link
                     href="/auth/signin"
-                    className="text-sm font-medium hover:text-yellow-300 transition"
+                    className="text-sm hover:opacity-70 transition"
                   >
                     Login
                   </Link>
+
                   <Link
                     href="/auth/signup"
-                    className="bg-white text-blue-700 px-4 py-2 rounded-md font-semibold text-sm shadow hover:bg-gray-100 transition"
+                    className="bg-white text-black px-4 py-2 rounded-md font-semibold text-sm shadow hover:opacity-90 transition"
                   >
                     Sign Up
                   </Link>
@@ -186,7 +199,7 @@ export default function NavbarLayout({ children }: LayoutProps) {
 
               {/* Mobile Menu Button */}
               <button
-                className="md:hidden text-white text-xl focus:outline-none"
+                className="md:hidden text-black text-2xl focus:outline-none"
                 onClick={() => setMenuOpen(!menuOpen)}
               >
                 ☰
@@ -197,10 +210,13 @@ export default function NavbarLayout({ children }: LayoutProps) {
 
         {/* Mobile Menu */}
         {menuOpen && (
-          <div className="md:hidden bg-blue-700 border-t border-blue-500 px-4 pb-4 space-y-2 animate-slide-down">
+          <div
+            className="md:hidden px-4 pb-4 space-y-2 border-t border-gray-300"
+            style={{ background: "#fff0f3" }}
+          >
             <Link
               href="/"
-              className="block text-white hover:text-yellow-300 text-sm"
+              className="block text-black hover:opacity-70"
               onClick={() => setMenuOpen(false)}
             >
               Home
@@ -209,7 +225,7 @@ export default function NavbarLayout({ children }: LayoutProps) {
             {isPassenger && (
               <Link
                 href="/bookings"
-                className="block text-white hover:text-yellow-300 text-sm"
+                className="block hover:opacity-70"
                 onClick={() => setMenuOpen(false)}
               >
                 My Bookings
@@ -220,14 +236,14 @@ export default function NavbarLayout({ children }: LayoutProps) {
               <>
                 <Link
                   href="/operator/dashboard"
-                  className="block text-white hover:text-yellow-300 text-sm"
+                  className="block hover:opacity-70"
                   onClick={() => setMenuOpen(false)}
                 >
                   Dashboard
                 </Link>
                 <Link
                   href="/operator/trips"
-                  className="block text-white hover:text-yellow-300 text-sm"
+                  className="block hover:opacity-70"
                   onClick={() => setMenuOpen(false)}
                 >
                   Manage Trips
@@ -238,7 +254,7 @@ export default function NavbarLayout({ children }: LayoutProps) {
             {isAdmin && (
               <Link
                 href="/admin/dashboard"
-                className="block text-white hover:text-yellow-300 text-sm"
+                className="block hover:opacity-70"
                 onClick={() => setMenuOpen(false)}
               >
                 Admin Panel
@@ -249,17 +265,18 @@ export default function NavbarLayout({ children }: LayoutProps) {
               <>
                 <Link
                   href="/profile"
-                  className="block text-white hover:text-yellow-300 text-sm"
+                  className="block hover:opacity-70"
                   onClick={() => setMenuOpen(false)}
                 >
                   Profile
                 </Link>
+
                 <button
                   onClick={() => {
                     handleLogout();
                     setMenuOpen(false);
                   }}
-                  className="w-full text-left text-white hover:text-yellow-300 text-sm"
+                  className="w-full text-left hover:opacity-70"
                 >
                   Logout
                 </button>
@@ -268,14 +285,14 @@ export default function NavbarLayout({ children }: LayoutProps) {
               <>
                 <Link
                   href="/auth/signin"
-                  className="block text-white hover:text-yellow-300 text-sm"
+                  className="block hover:opacity-70"
                   onClick={() => setMenuOpen(false)}
                 >
                   Login
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="block text-white hover:text-yellow-300 text-sm"
+                  className="block hover:opacity-70"
                   onClick={() => setMenuOpen(false)}
                 >
                   Sign Up

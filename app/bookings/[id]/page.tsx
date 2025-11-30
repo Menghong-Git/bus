@@ -1,11 +1,19 @@
-// app/bookings/[id]/page.tsx
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/app/contexts/AuthContext";
 import api from "@/app/lib/api";
-import { Booking, formatCurrency, PassengerInfo } from "@/app/types";
+import {
+  Booking,
+  formatCurrency,
+  getPassengerDisplayInfo,
+  getSeatNumbers,
+  getOriginCity,
+  getDestinationCity,
+  getOriginStationName,
+  getDestinationStationName,
+} from "@/app/types";
 import Link from "next/link";
 import NavbarLayout from "@/app/components/Layout/Layout";
 
@@ -57,12 +65,16 @@ const getDuration = (
 export default function BookingDetails() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated } = useAuth();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancelling, setCancelling] = useState(false);
 
   const bookingId = params.id as string;
+  const paymentSuccess = searchParams.get("payment") === "success";
+  const paymentMethod = searchParams.get("method");
 
   useEffect(() => {
     if (isAuthenticated && bookingId) {
@@ -92,18 +104,27 @@ export default function BookingDetails() {
       return;
     }
 
+    setCancelling(true);
     try {
       await api.cancelBooking(bookingId);
-      router.push("/bookings");
+      // Refresh booking details to get updated status
+      await fetchBookingDetails();
     } catch (err: any) {
       console.error("Error cancelling booking:", err);
       alert("Failed to cancel booking. Please try again.");
+    } finally {
+      setCancelling(false);
     }
+  };
+
+  const handleCompletePayment = () => {
+    router.push(`/bookings/${bookingId}/payment`);
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case "TICKETED":
+      case "CONFIRMED":
         return "bg-green-100 text-green-800";
       case "PAID":
         return "bg-blue-100 text-blue-800";
@@ -125,6 +146,7 @@ export default function BookingDetails() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "TICKETED":
+      case "CONFIRMED":
         return { text: "Confirmed", color: "bg-green-100 text-green-800" };
       case "PAID":
         return { text: "Paid", color: "bg-blue-100 text-blue-800" };
@@ -147,28 +169,6 @@ export default function BookingDetails() {
   };
 
   // Safe helper functions to access nested properties
-  const getOriginCity = (booking: Booking): string => {
-    return booking.trip?.route?.origin?.city || "Unknown";
-  };
-
-  const getDestinationCity = (booking: Booking): string => {
-    return booking.trip?.route?.destination?.city || "Unknown";
-  };
-
-  const getSeatNumbers = (booking: Booking): string => {
-    if (!booking.seats || booking.seats.length === 0) {
-      return `${booking.passengers?.length || 0} seats`;
-    }
-    return booking.seats.map((seat) => `Seat ${seat}`).join(", ");
-  };
-
-  const getPassengerNames = (booking: Booking): string[] => {
-    if (!booking.passengers || booking.passengers.length === 0) {
-      return ["No passenger details"];
-    }
-    return booking.passengers.map((passenger) => passenger.name);
-  };
-
   const getTripDate = (booking: Booking): string | undefined => {
     return booking.trip?.departureDate || booking.trip?.date;
   };
@@ -179,14 +179,6 @@ export default function BookingDetails() {
 
   const getArrivalTime = (booking: Booking): string | undefined => {
     return booking.trip?.arrivalTime;
-  };
-
-  const getOriginStationName = (booking: Booking): string => {
-    return booking.trip?.route?.origin?.name || "Unknown station";
-  };
-
-  const getDestinationStationName = (booking: Booking): string => {
-    return booking.trip?.route?.destination?.name || "Unknown station";
   };
 
   const getBusLicensePlate = (booking: Booking): string => {
@@ -201,6 +193,11 @@ export default function BookingDetails() {
 
   const getTripStatus = (booking: Booking): string => {
     return booking.trip?.status || "Unknown";
+  };
+
+  // Get passenger count safely
+  const getPassengerCount = (booking: Booking): number => {
+    return getPassengerDisplayInfo(booking).length;
   };
 
   if (!isAuthenticated) {
@@ -257,11 +254,45 @@ export default function BookingDetails() {
   }
 
   const statusBadge = getStatusBadge(booking.status);
+  const passengers = getPassengerDisplayInfo(booking);
 
   return (
     <NavbarLayout>
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen bg-gray-50 py-32">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Payment Success Banner */}
+          {paymentSuccess && (
+            <div className="mb-6 bg-green-50 border border-green-200 rounded-lg p-4">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <svg
+                    className="h-5 w-5 text-green-400"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <h3 className="text-sm font-medium text-green-800">
+                    Payment Successful!
+                  </h3>
+                  <div className="mt-2 text-sm text-green-700">
+                    <p>
+                      Your payment has been processed successfully
+                      {paymentMethod && ` via ${paymentMethod}`}. Your booking
+                      is now confirmed.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Header */}
           <div className="mb-8">
             <Link
@@ -374,6 +405,12 @@ export default function BookingDetails() {
                             {getBusCapacity(booking)}
                           </span>
                         </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">Bus Name:</span>
+                          <span className="font-medium">
+                            {booking.trip?.bus?.name || "Standard Bus"}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -393,7 +430,7 @@ export default function BookingDetails() {
                             Total Passengers:
                           </span>
                           <span className="font-medium">
-                            {booking.passengers?.length || 0}
+                            {getPassengerCount(booking)}
                           </span>
                         </div>
                         <div className="flex justify-between">
@@ -418,11 +455,11 @@ export default function BookingDetails() {
             {/* Passenger Details */}
             <div className="px-6 py-6 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                Passenger Details ({booking.passengers?.length || 0})
+                Passenger Details ({getPassengerCount(booking)})
               </h2>
               <div className="space-y-4">
-                {booking.passengers?.map(
-                  (passenger: PassengerInfo, index: number) => (
+                {passengers.length > 0 ? (
+                  passengers.map((passenger, index: number) => (
                     <div
                       key={index}
                       className="flex justify-between items-start p-4 bg-gray-50 rounded-lg"
@@ -470,7 +507,11 @@ export default function BookingDetails() {
                         )}
                       </div>
                     </div>
-                  )
+                  ))
+                ) : (
+                  <div className="text-center py-4 text-gray-500">
+                    No passenger details available
+                  </div>
                 )}
               </div>
             </div>
@@ -525,23 +566,61 @@ export default function BookingDetails() {
                 )}
 
                 {(booking.status === "TICKETED" ||
+                  booking.status === "CONFIRMED" ||
                   booking.status === "PAID") && (
                   <button
                     onClick={cancelBooking}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
+                    disabled={cancelling}
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed"
                   >
-                    Cancel Booking
+                    {cancelling ? "Cancelling..." : "Cancel Booking"}
                   </button>
                 )}
 
                 {booking.status === "PENDING" && (
-                  <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                  <button
+                    onClick={handleCompletePayment}
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
+                  >
                     Complete Payment
                   </button>
                 )}
               </div>
             </div>
           </div>
+
+          {/* Payment Information */}
+          {booking.payment && (
+            <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h3 className="text-lg font-semibold text-blue-900 mb-2">
+                Payment Information
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-blue-700">Payment ID:</span>
+                  <span className="ml-2 font-medium">{booking.payment.id}</span>
+                </div>
+                <div>
+                  <span className="text-blue-700">Amount:</span>
+                  <span className="ml-2 font-medium">
+                    {formatCurrency(booking.payment.amount)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-blue-700">Method:</span>
+                  <span className="ml-2 font-medium capitalize">
+                    {booking.payment.method?.toLowerCase()}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-blue-700">Status:</span>
+                  <span className="ml-2 font-medium capitalize">
+                    {booking.payment.status?.toLowerCase()}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Help Section */}
           <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">

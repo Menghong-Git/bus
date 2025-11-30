@@ -59,9 +59,11 @@ export interface Bus {
   updatedAt?: string;
 }
 
-// ✅ Trip entity - Updated to match backend
+// ✅ Trip entity - Updated to match backend with proper relationships
 export interface Trip {
   id: string;
+  routeId: string;
+  busId: string;
   route: Route;
   bus: Bus;
   departureDate: string;
@@ -73,8 +75,6 @@ export interface Trip {
   status: "SCHEDULED" | "DEPARTED" | "COMPLETED" | "CANCELLED";
   createdAt: string;
   updatedAt?: string;
-  routeId?: string;
-  busId?: string;
   availableSeats?: number;
 }
 
@@ -98,14 +98,14 @@ export interface PassengerInfo {
   seatNumber?: string;
 }
 
-// ✅ Booking entity - Updated with nullable totalAmount
+// ✅ FIXED: Booking entity with proper relationships and null handling
 export interface Booking {
   id: string;
   tripId: string;
   userId: string;
   pnr: string;
   seatCount: number;
-  totalAmount: number | string | null; // Updated to match backend nullable
+  totalAmount: number | string | null;
   status:
     | "PENDING"
     | "CONFIRMED"
@@ -115,9 +115,10 @@ export interface Booking {
     | "PAID"
     | "FAILED"
     | "REFUNDED";
-  passengerDetails: PassengerDetail[];
+  passengerDetails: PassengerDetail[] | string; // Can be string (JSON) or array
   passengers?: PassengerInfo[];
   trip?: Trip;
+  user?: User;
   payment?: Payment;
   createdAt: string;
   updatedAt: string;
@@ -165,7 +166,7 @@ export interface SearchTripsParams {
   originCity: string;
   destinationCity: string;
   departureDate: string;
-  passengerCount?: string;
+  passengerCount?: number | string;
 }
 
 // ✅ Create booking request
@@ -174,7 +175,8 @@ export interface CreateBookingRequest {
   seatNumbers: string[];
   seatCount: number;
   passengers: PassengerDetail[];
-  totalAmount?: number; // Optional for creation
+  totalAmount?: number;
+  userId?: string;
 }
 
 // ✅ Seat map
@@ -249,6 +251,67 @@ export const isValidAmount = (amount: CurrencyAmount): boolean => {
   }
 
   return false;
+};
+
+// ✅ Parse passenger details from string or object
+export const parsePassengerDetails = (
+  passengerDetails: PassengerDetail[] | string
+): PassengerDetail[] => {
+  if (typeof passengerDetails === "string") {
+    try {
+      return JSON.parse(passengerDetails);
+    } catch (error) {
+      console.error("Error parsing passenger details:", error);
+      return [];
+    }
+  }
+  return passengerDetails || [];
+};
+
+// ✅ Get passenger display info
+export const getPassengerDisplayInfo = (booking: Booking): PassengerInfo[] => {
+  const details = parsePassengerDetails(booking.passengerDetails);
+
+  return details.map((passenger) => ({
+    name: `${passenger.firstName} ${passenger.lastName}`.trim(),
+    email: passenger.email,
+    phone: passenger.phone,
+    nationality: passenger.nationality || "Unknown",
+    seatNumber: passenger.seatNumber,
+  }));
+};
+
+// ✅ Get station names safely
+export const getOriginCity = (booking: Booking): string => {
+  return booking.trip?.route?.origin?.city || "Unknown City";
+};
+
+export const getDestinationCity = (booking: Booking): string => {
+  return booking.trip?.route?.destination?.city || "Unknown City";
+};
+
+export const getOriginStationName = (booking: Booking): string => {
+  return booking.trip?.route?.origin?.name || "Main Station";
+};
+
+export const getDestinationStationName = (booking: Booking): string => {
+  return booking.trip?.route?.destination?.name || "Main Station";
+};
+
+// ✅ Get seat numbers safely
+export const getSeatNumbers = (booking: Booking): string => {
+  if (booking.seats && booking.seats.length > 0) {
+    return booking.seats.join(", ");
+  }
+
+  const passengers = getPassengerDisplayInfo(booking);
+  const seatNumbers = passengers
+    .map((p) => p.seatNumber)
+    .filter(Boolean) as string[];
+
+  return seatNumbers.length > 0
+    ? seatNumbers.join(", ")
+    : `${booking.seatCount} seats`;
 };
 
 // ✅ Standard API response wrapper

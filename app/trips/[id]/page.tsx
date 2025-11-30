@@ -7,6 +7,14 @@ import api from "@/app/lib/api";
 import { Trip, SeatMap, PassengerDetail } from "@/app/types";
 import NavbarLayout from "@/app/components/Layout/Layout";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  Bus,
+  Calendar,
+  Clock,
+  RefreshCw,
+} from "lucide-react";
+
 
 export default function TripDetailPage() {
   const params = useParams();
@@ -403,155 +411,138 @@ export default function TripDetailPage() {
 
   return (
     <NavbarLayout>
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen py-10" style={{ background: "#fff0f3" }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
+          {/* HEADER */}
           <div className="mb-6">
             <Link
               href="/trips"
-              className="inline-flex items-center text-sm text-blue-600 hover:text-blue-500 mb-4"
+              className="inline-flex items-center text-sm text-[#ff4d6d] hover:text-[#e03157] mb-4 transition"
             >
-              <svg
-                className="w-4 h-4 mr-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-              Back to All Trips
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              Back to Trips
             </Link>
+
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-3xl font-bold text-[#ff4d6d]">
                   Trip Details
                 </h1>
                 <p className="text-gray-600 mt-1">
                   {route.origin?.city} → {route.destination?.city}
                 </p>
               </div>
-              <div className="mt-2 sm:mt-0 flex items-center space-x-4">
-                <span
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-                    trip.status
-                  )}`}
-                >
-                  {trip.status}
-                </span>
-                {!seatMapAvailable && (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-2">
-                    <p className="text-yellow-800 text-sm">
-                      💡 Seat selection is simplified for this trip
-                    </p>
-                  </div>
-                )}
-              </div>
+
+              <span
+                className={`mt-3 sm:mt-0 px-4 py-1 rounded-full text-sm font-semibold shadow ${
+                  trip.status === "SCHEDULED"
+                    ? "bg-blue-100 text-blue-700"
+                    : trip.status === "DEPARTED"
+                    ? "bg-yellow-100 text-yellow-700"
+                    : trip.status === "COMPLETED"
+                    ? "bg-green-100 text-green-700"
+                    : "bg-red-100 text-red-700"
+                }`}
+              >
+                {trip.status}
+              </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left Column - Trip Info & Booking */}
+            {/* LEFT SECTION */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Trip Summary Card */}
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              {/* TRIP INFO CARD */}
+              <div className="bg-white rounded-xl shadow p-6 border border-[#ffdee6]">
+                <h2 className="text-xl font-semibold text-[#ff4d6d] mb-4 flex items-center">
+                  <Bus className="w-5 h-5 mr-2 text-[#ff4d6d]" />
                   Trip Information
                 </h2>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                        Route Details
-                      </h3>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">From:</span>
-                          <span className="font-semibold">
-                            {route.origin?.city}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">To:</span>
-                          <span className="font-semibold">
-                            {route.destination?.city}
-                          </span>
-                        </div>
-                        {route.distance && (
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Distance:</span>
-                            <span className="font-semibold">
-                              {route.distance} km
-                            </span>
-                          </div>
-                        )}
-                        {route.estimatedDuration && (
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Duration:</span>
-                            <span className="font-semibold">
-                              {Math.floor(route.estimatedDuration / 60)}h{" "}
-                              {route.estimatedDuration % 60}m
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                  {/* ROUTE DETAILS */}
+                  <div className="space-y-2">
+                    <p className="font-semibold text-gray-700">Route Details</p>
+
+                    <div className="flex justify-between text-sm text-gray-600">
+                      <span>From:</span>
+                      <span className="font-semibold text-[#ff4d6d]">
+                        {route.origin?.city}
+                      </span>
                     </div>
+
+                    <div className="flex justify-between text-sm text-gray-600">
+                      <span>To:</span>
+                      <span className="font-semibold text-[#ff4d6d]">
+                        {route.destination?.city}
+                      </span>
+                    </div>
+
+                    {route.distance && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Distance:</span>
+                        <span className="font-semibold">
+                          {route.distance} km
+                        </span>
+                      </div>
+                    )}
+                    {route.estimatedDuration && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Duration:</span>
+                        <span className="font-semibold">
+                          {Math.floor(route.estimatedDuration / 60)}h{" "}
+                          {route.estimatedDuration % 60}m
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                        Schedule
-                      </h3>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Date:</span>
-                          <span className="font-semibold">
-                            {new Date(trip.departureDate).toLocaleDateString(
-                              "en-US",
-                              {
-                                weekday: "long",
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                              }
-                            )}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Departure:</span>
-                          <span className="font-semibold text-green-600">
-                            {formatTime(trip.departureTime)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600">Arrival:</span>
-                          <span className="font-semibold text-red-600">
-                            {formatTime(trip.arrivalTime)}
-                          </span>
-                        </div>
-                      </div>
+                  {/* SCHEDULE */}
+                  <div className="space-y-2">
+                    <p className="font-semibold text-gray-700 flex items-center">
+                      <Calendar className="w-4 h-4 mr-1" /> Schedule
+                    </p>
+
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Date:</span>
+                      <span className="font-semibold">
+                        {new Date(trip.departureDate).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Departure:</span>
+                      <span className="font-semibold text-green-600">
+                        <Clock className="w-4 h-4 inline mr-1" />
+                        {formatTime(trip.departureTime)}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Arrival:</span>
+                      <span className="font-semibold text-red-500">
+                        <Clock className="w-4 h-4 inline mr-1" />
+                        {formatTime(trip.arrivalTime)}
+                      </span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Bus Information */}
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              {/* BUS INFORMATION */}
+              <div className="bg-white rounded-xl shadow p-6 border border-[#ffdee6]">
+                <h2 className="text-xl font-semibold text-[#ff4d6d] mb-4 flex items-center">
+                  <Bus className="w-5 h-5 mr-2 text-[#ff4d6d]" />
                   Bus Information
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <div className="flex justify-between mb-3">
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
                       <span className="text-gray-600">Bus Name:</span>
                       <span className="font-semibold">{bus.name}</span>
                     </div>
-                    <div className="flex justify-between mb-3">
+                    <div className="flex justify-between">
                       <span className="text-gray-600">License Plate:</span>
                       <span className="font-semibold">{bus.licensePlate}</span>
                     </div>
@@ -562,21 +553,24 @@ export default function TripDetailPage() {
                       </span>
                     </div>
                   </div>
+
                   <div>
-                    <h4 className="text-gray-600 mb-2">Amenities:</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {bus.amenities && bus.amenities.length > 0 ? (
-                        bus.amenities.map((amenity, index) => (
+                    <span className="text-gray-600 font-medium">
+                      Amenities:
+                    </span>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {bus.amenities?.length > 0 ? (
+                        bus.amenities.map((a, i) => (
                           <span
-                            key={index}
-                            className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800"
+                            key={i}
+                            className="px-3 py-1 bg-[#ffe3ea] text-[#ff4d6d] rounded-full text-xs font-semibold"
                           >
-                            {amenity}
+                            {a}
                           </span>
                         ))
                       ) : (
                         <span className="text-gray-500">
-                          Standard amenities
+                          Standard Amenities
                         </span>
                       )}
                     </div>
@@ -584,260 +578,95 @@ export default function TripDetailPage() {
                 </div>
               </div>
 
-              {/* Seat Selection Section */}
+              {/* SEAT MAP SECTION */}
               {trip?.status === "SCHEDULED" && (
-                <div className="bg-white rounded-lg shadow-md p-6">
+                <div className="bg-white rounded-xl shadow p-6 border border-[#ffdee6]">
                   <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-semibold text-gray-900">
-                      Select Seats ({selectedSeats.length} selected)
+                    <h2 className="text-xl font-semibold text-[#ff4d6d]">
+                      Select Seats ({selectedSeats.length})
                     </h2>
                     <button
                       onClick={loadTripData}
-                      className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm"
+                      className="flex items-center bg-[#ff4d6d] text-white px-4 py-2 rounded-lg text-sm hover:bg-[#e03157] transition"
                     >
-                      🔄 Refresh Seats
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Refresh
                     </button>
                   </div>
 
-                  {seatMap ? (
-                    <div>
-                      <div className="mb-4">
-                        <p className="text-sm text-gray-600">
-                          Available seats: {seatMap.availableSeats} /{" "}
-                          {seatMap.totalSeats}
-                        </p>
-                        {seatMap.availableSeats === 0 && (
-                          <p className="text-red-600 text-sm mt-1">
-                            No seats available for booking
-                          </p>
-                        )}
-                      </div>
+                  {/* Seat Map Grid */}
+                  {seatMap && seatMap.seatMap && seatMap.seatMap.length > 0 && (
+                    <div className="bg-gray-50 p-4 rounded-xl">
+                      <p className="text-center text-gray-500 text-xs mb-2">
+                        Driver’s side
+                      </p>
 
-                      {/* Debug Info */}
-                      <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                        <p className="text-sm text-yellow-800">
-                          <strong>Debug Info:</strong> {seatMap.seatMap.length}{" "}
-                          seats loaded ·
-                          {seatMap.seatMap.filter((s) => s.available).length}{" "}
-                          available ·
-                          {seatMap.seatMap.filter((s) => !s.available).length}{" "}
-                          booked
-                        </p>
-                        <p className="text-xs text-yellow-600 mt-1">
-                          Trip Capacity: {trip.capacity} · Bus: {trip.bus?.name}
-                        </p>
-                      </div>
-
-                      {/* Show message if no seats are loaded */}
-                      {seatMap.seatMap.length === 0 && (
-                        <div className="text-center py-8 bg-red-50 rounded-lg border border-red-200">
-                          <div className="text-red-600 text-4xl mb-4">🚫</div>
-                          <h3 className="text-lg font-semibold text-red-800 mb-2">
-                            No Seats Available
-                          </h3>
-                          <p className="text-red-600 mb-4">
-                            The seat map could not be loaded. This might be
-                            because:
-                          </p>
-                          <ul className="text-sm text-red-600 text-left max-w-md mx-auto space-y-1">
-                            <li>• No seats are configured for this bus</li>
-                            <li>• The seat map endpoint is not working</li>
-                            <li>• All seats are already booked</li>
-                          </ul>
+                      <div className="grid grid-cols-4 gap-3 max-w-md mx-auto">
+                        {seatMap.seatMap.map((seat) => (
                           <button
-                            onClick={() => {
-                              // Create a temporary seat map for testing
-                              const tempSeatMap: SeatMap = {
-                                tripId,
-                                bus: trip.bus,
-                                totalSeats: trip.capacity,
-                                availableSeats: trip.capacity,
-                                seatMap: Array.from(
-                                  { length: trip.capacity },
-                                  (_, i) => {
-                                    const row = Math.floor(i / 4) + 1;
-                                    const seatLetter = String.fromCharCode(
-                                      65 + (i % 4)
-                                    );
-                                    const seatNumber = `${row}${seatLetter}`;
-
-                                    return {
-                                      seatNumber: seatNumber,
-                                      available: true,
-                                      type: i % 2 === 0 ? "WINDOW" : "AISLE",
-                                    };
-                                  }
-                                ),
-                              };
-                              setSeatMap(tempSeatMap);
-                            }}
-                            className="mt-4 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+                            key={seat.seatNumber}
+                            onClick={() => handleSeatSelect(seat.seatNumber)}
+                            disabled={!seat.available}
+                            className={`p-4 rounded-lg border text-sm font-semibold transition ${
+                              selectedSeats.includes(seat.seatNumber)
+                                ? "bg-[#ff4d6d] text-white border-[#ff4d6d]"
+                                : seat.available
+                                ? "bg-white text-gray-700 border-gray-300 hover:border-[#ff8fa3] hover:bg-[#fff0f3]"
+                                : "bg-gray-300 text-gray-500 border-gray-300 cursor-not-allowed"
+                            }`}
                           >
-                            🛠️ Create Test Seats
+                            {seat.seatNumber}
                           </button>
+                        ))}
+                      </div>
+
+                      {/* Legend */}
+                      <div className="flex justify-center gap-4 text-xs mt-4">
+                        <div className="flex items-center gap-1">
+                          <div className="w-4 h-4 bg-white border border-gray-300" />
+                          <span>Available</span>
                         </div>
-                      )}
-
-                      {/* Bus Layout - Only show if we have seats */}
-                      {seatMap.seatMap.length > 0 && (
-                        <div className="mb-6">
-                          <div className="bg-gray-100 rounded-lg p-4 mb-4">
-                            <div className="text-center text-sm text-gray-600 mb-2">
-                              🚌 Driver's Seat (Front of Bus)
-                            </div>
-
-                            {/* Seat Grid */}
-                            <div className="grid grid-cols-4 md:grid-cols-4 gap-3 max-w-md mx-auto">
-                              {seatMap.seatMap.map((seat) => (
-                                <button
-                                  key={seat.seatNumber}
-                                  onClick={() => {
-                                    console.log("🪑 Seat clicked:", seat);
-                                    handleSeatSelect(seat.seatNumber);
-                                  }}
-                                  disabled={!seat.available}
-                                  className={`
-                      relative p-4 rounded-lg border-2 text-center transition-all duration-200
-                      ${
-                        selectedSeats.includes(seat.seatNumber)
-                          ? "bg-blue-600 text-white border-blue-600 shadow-lg scale-105"
-                          : seat.available
-                          ? "bg-white text-gray-900 border-gray-300 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md cursor-pointer"
-                          : "bg-gray-200 text-gray-500 border-gray-300 cursor-not-allowed opacity-60"
-                      }
-                      ${seat.type === "WINDOW" ? "border-blue-200" : ""}
-                      ${seat.type === "AISLE" ? "border-green-200" : ""}
-                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50
-                    `}
-                                  title={
-                                    seat.available
-                                      ? `Select seat ${seat.seatNumber}`
-                                      : `Seat ${seat.seatNumber} is booked`
-                                  }
-                                >
-                                  <div className="font-semibold text-sm">
-                                    {seat.seatNumber}
-                                  </div>
-                                  <div className="text-xs mt-1 capitalize flex items-center justify-center">
-                                    {seat.type === "WINDOW" && "🪟"}
-                                    {seat.type === "AISLE" && "🚶"}
-                                    {seat.type === "MIDDLE" && "🔘"}
-                                  </div>
-                                  {!seat.available && (
-                                    <div className="text-xs text-red-500 mt-1">
-                                      ❌
-                                    </div>
-                                  )}
-                                  {selectedSeats.includes(seat.seatNumber) && (
-                                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-                                      <span className="text-white text-xs">
-                                        ✓
-                                      </span>
-                                    </div>
-                                  )}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Seat Legend */}
-                          <div className="flex flex-wrap items-center justify-center gap-4 text-sm mb-4">
-                            <div className="flex items-center">
-                              <div className="w-4 h-4 bg-white border-2 border-blue-200 rounded mr-2"></div>
-                              <span>Window</span>
-                            </div>
-                            <div className="flex items-center">
-                              <div className="w-4 h-4 bg-white border-2 border-green-200 rounded mr-2"></div>
-                              <span>Aisle</span>
-                            </div>
-                            <div className="flex items-center">
-                              <div className="w-4 h-4 bg-blue-600 border-2 border-blue-600 rounded mr-2"></div>
-                              <span>Selected</span>
-                            </div>
-                            <div className="flex items-center">
-                              <div className="w-4 h-4 bg-gray-200 border-2 border-gray-300 rounded mr-2"></div>
-                              <span>Booked</span>
-                            </div>
-                          </div>
+                        <div className="flex items-center gap-1">
+                          <div className="w-4 h-4 bg-[#ff4d6d]" />
+                          <span>Selected</span>
                         </div>
-                      )}
-
-                      {/* Selected Seats Summary */}
-                      {selectedSeats.length > 0 ? (
-                        <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                          <h3 className="font-semibold text-blue-900 mb-2">
-                            ✅ Selected Seats ({selectedSeats.length})
-                          </h3>
-                          <div className="flex flex-wrap gap-2">
-                            {selectedSeats.map((seatNumber, index) => (
-                              <span
-                                key={seatNumber}
-                                className="inline-flex items-center px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-medium"
-                              >
-                                🪑 {seatNumber}
-                                <button
-                                  onClick={() => handleSeatSelect(seatNumber)}
-                                  className="ml-2 text-white hover:text-red-200 text-xs"
-                                  title="Remove seat"
-                                >
-                                  ✕
-                                </button>
-                              </span>
-                            ))}
-                          </div>
+                        <div className="flex items-center gap-1">
+                          <div className="w-4 h-4 bg-gray-300" />
+                          <span>Booked</span>
                         </div>
-                      ) : (
-                        seatMap.seatMap.length > 0 && (
-                          <div className="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                            <p className="text-yellow-800 text-sm text-center">
-                              💡 <strong>Click on available seats</strong>{" "}
-                              (white seats) to select them for booking. Gray
-                              seats are already booked.
-                            </p>
-                          </div>
-                        )
-                      )}
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
-                      <p className="text-gray-600">Loading seat map...</p>
-                      <button
-                        onClick={loadTripData}
-                        className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm"
-                      >
-                        Retry Loading
-                      </button>
+                      </div>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Passenger Details */}
-              {/* Passenger Details */}
+              {/* PASSENGER DETAILS */}
               {selectedSeats.length > 0 && (
-                <div className="bg-white rounded-lg shadow-md p-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                <div className="bg-white rounded-xl shadow p-6 border border-[#ffdee6]">
+                  <h2 className="text-xl font-semibold text-[#ff4d6d] mb-4">
                     Passenger Details
                   </h2>
+
                   <div className="space-y-6">
-                    {selectedSeats.map((seatNumber, index) => (
+                    {selectedSeats.map((seat, index) => (
                       <div
                         key={index}
-                        className="border-2 border-blue-200 rounded-lg p-6 bg-blue-50"
+                        className="p-6 border-2 border-[#ffb3c1] bg-[#fff6f8] rounded-xl"
                       >
-                        <div className="flex items-center justify-between mb-4">
-                          <h3 className="font-semibold text-gray-900 text-lg">
+                        <div className="flex justify-between mb-3">
+                          <h3 className="font-semibold text-[#ff4d6d]">
                             Passenger {index + 1}
                           </h3>
-                          <span className="inline-flex items-center px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-medium">
-                            🪑 Seat {seatNumber}
+                          <span className="px-3 py-1 bg-[#ff4d6d] text-white rounded-full text-xs">
+                            Seat {seat}
                           </span>
                         </div>
 
+                        {/* INPUT FIELDS */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* First Name */}
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="text-sm text-gray-600">
                               First Name *
                             </label>
                             <input
@@ -850,13 +679,13 @@ export default function TripDetailPage() {
                                   e.target.value
                                 )
                               }
-                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                              placeholder="Enter first name"
-                              required
+                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff8fa3]"
                             />
                           </div>
+
+                          {/* Last Name */}
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="text-sm text-gray-600">
                               Last Name *
                             </label>
                             <input
@@ -869,14 +698,14 @@ export default function TripDetailPage() {
                                   e.target.value
                                 )
                               }
-                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                              placeholder="Enter last name"
-                              required
+                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff8fa3]"
                             />
                           </div>
+
+                          {/* Email */}
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Email Address *
+                            <label className="text-sm text-gray-600">
+                              Email *
                             </label>
                             <input
                               type="email"
@@ -888,17 +717,17 @@ export default function TripDetailPage() {
                                   e.target.value
                                 )
                               }
-                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                              placeholder="Enter email address"
-                              required
+                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff8fa3]"
                             />
                           </div>
+
+                          {/* Phone */}
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="text-sm text-gray-600">
                               Phone Number
                             </label>
                             <input
-                              type="tel"
+                              type="text"
                               value={passengerDetails[index]?.phone || ""}
                               onChange={(e) =>
                                 handlePassengerDetailChange(
@@ -907,15 +736,14 @@ export default function TripDetailPage() {
                                   e.target.value
                                 )
                               }
-                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                              placeholder="Enter phone number"
+                              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff8fa3]"
                             />
                           </div>
                         </div>
 
-                        {/* ID Number Field */}
-                        <div className="mt-4">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                        {/* ID Number */}
+                        <div className="mt-3">
+                          <label className="text-sm text-gray-600">
                             ID Number (Optional)
                           </label>
                           <input
@@ -928,14 +756,13 @@ export default function TripDetailPage() {
                                 e.target.value
                               )
                             }
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Enter ID/passport number"
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff8fa3]"
                           />
                         </div>
 
-                        {/* FIXED: Add Nationality Field */}
-                        <div className="mt-4">
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                        {/* Nationality */}
+                        <div className="mt-3">
+                          <label className="text-sm text-gray-600">
                             Nationality *
                           </label>
                           <select
@@ -947,21 +774,15 @@ export default function TripDetailPage() {
                                 e.target.value
                               )
                             }
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            required
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff8fa3]"
                           >
                             <option value="">Select Nationality</option>
-                            <option value="Cambodian">Cambodian</option>
-                            <option value="American">American</option>
-                            <option value="British">British</option>
-                            <option value="Chinese">Chinese</option>
-                            <option value="French">French</option>
-                            <option value="German">German</option>
-                            <option value="Japanese">Japanese</option>
-                            <option value="Korean">Korean</option>
-                            <option value="Thai">Thai</option>
-                            <option value="Vietnamese">Vietnamese</option>
-                            <option value="Other">Other</option>
+                            <option>Cambodian</option>
+                            <option>American</option>
+                            <option>Chinese</option>
+                            <option>Thai</option>
+                            <option>Vietnamese</option>
+                            <option>Other</option>
                           </select>
                         </div>
                       </div>
@@ -971,115 +792,63 @@ export default function TripDetailPage() {
               )}
             </div>
 
-            {/* Right Column - Booking Summary */}
+            {/* RIGHT COLUMN */}
             <div className="space-y-6">
-              {/* Booking Summary Card */}
-              <div className="bg-white rounded-lg shadow-md p-6 sticky top-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              {/* BOOKING SUMMARY */}
+              <div className="bg-white rounded-xl shadow p-6 border border-[#ffdee6] sticky top-20">
+                <h2 className="text-xl font-semibold text-[#ff4d6d] mb-4">
                   Booking Summary
                 </h2>
 
-                <div className="space-y-3 mb-6">
+                <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Trip:</span>
-                    <span className="font-semibold text-right">
+                    <span className="font-semibold text-[#ff4d6d]">
                       {route.origin?.city} → {route.destination?.city}
                     </span>
                   </div>
+
                   <div className="flex justify-between">
                     <span className="text-gray-600">Date:</span>
                     <span className="font-semibold">
                       {new Date(trip.departureDate).toLocaleDateString()}
                     </span>
                   </div>
+
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Seats Selected:</span>
+                    <span className="text-gray-600">Seats:</span>
                     <span className="font-semibold">
-                      {selectedSeats.length} seat
-                      {selectedSeats.length !== 1 ? "s" : ""}
+                      {selectedSeats.length}
                     </span>
                   </div>
+
                   {selectedSeats.length > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Selected Seats:</span>
-                      <span className="font-semibold text-right">
-                        {selectedSeats.join(", ")}
-                      </span>
+                    <div className="text-gray-800 text-right text-xs">
+                      {selectedSeats.join(", ")}
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Price per seat:</span>
-                    <span className="font-semibold">${price.toFixed(2)}</span>
-                  </div>
 
-                  <div className="border-t pt-3">
-                    <div className="flex justify-between text-lg font-bold">
-                      <span>Total Amount:</span>
-                      <span className="text-green-600">
-                        ${(selectedSeats.length * price).toFixed(2)}
-                      </span>
-                    </div>
+                  <div className="border-t pt-2 mt-2 flex justify-between text-lg font-bold">
+                    <span>Total:</span>
+                    <span className="text-green-600">
+                      ${(selectedSeats.length * price).toFixed(2)}
+                    </span>
                   </div>
                 </div>
 
-                {trip.status === "SCHEDULED" ? (
-                  <button
-                    onClick={handleBooking}
-                    disabled={selectedSeats.length === 0 || bookingLoading}
-                    className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition disabled:bg-blue-300 disabled:cursor-not-allowed shadow-md"
-                  >
-                    {bookingLoading ? (
-                      <div className="flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        Processing Booking...
-                      </div>
-                    ) : !isAuthenticated ? (
-                      "Sign In to Book"
-                    ) : selectedSeats.length === 0 ? (
-                      "Select Seats to Book"
-                    ) : (
-                      `Book ${selectedSeats.length} Seat${
-                        selectedSeats.length !== 1 ? "s" : ""
-                      } - $${(selectedSeats.length * price).toFixed(2)}`
-                    )}
-                  </button>
-                ) : (
-                  <div className="text-center py-4">
-                    <p className="text-gray-600 font-medium">
-                      {trip.status === "CANCELLED"
-                        ? "This trip has been cancelled"
-                        : trip.status === "COMPLETED"
-                        ? "This trip has been completed"
-                        : "Booking not available"}
-                    </p>
-                  </div>
-                )}
+                <button
+                  onClick={handleBooking}
+                  disabled={selectedSeats.length === 0 || bookingLoading}
+                  className="w-full mt-5 bg-[#ff4d6d] text-white py-3 rounded-lg font-semibold hover:bg-[#e03157] disabled:bg-pink-300 transition"
+                >
+                  {bookingLoading ? "Processing..." : "Continue to Payment"}
+                </button>
 
                 {!isAuthenticated && (
-                  <p className="text-sm text-gray-600 mt-3 text-center">
-                    Please sign in to complete your booking
+                  <p className="text-center text-xs text-gray-500 mt-2">
+                    Login required to book
                   </p>
                 )}
-
-                {/* Quick Tips */}
-                {selectedSeats.length === 0 && (
-                  <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <p className="text-sm text-yellow-800 text-center">
-                      💡 Click on available seats to select them for booking
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Quick Info Card */}
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h3 className="font-semibold text-gray-900 mb-3">Need Help?</h3>
-                <div className="space-y-2 text-sm text-gray-600">
-                  <p>• Select available seats to book</p>
-                  <p>• Fill in passenger details for each seat</p>
-                  <p>• Complete payment to confirm booking</p>
-                  <p>• Contact support for assistance</p>
-                </div>
               </div>
             </div>
           </div>

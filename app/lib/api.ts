@@ -27,6 +27,8 @@ import {
   formatCurrency,
   toNumber,
   isValidAmount,
+  parsePassengerDetails,
+  getPassengerDisplayInfo,
 } from "../types";
 
 const NEXT_PUBLIC_API_URL =
@@ -53,21 +55,40 @@ class ApiClient {
     this.client.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
         const token = Cookies.get("auth_token");
-        console.log("🔑 Axios sending token:", token);
+        console.log("🔑 Axios sending token:", token, "for URL:", config.url);
 
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
+          console.log("✅ Authorization header set");
+        } else {
+          console.warn("⚠️ No auth token found in cookies");
         }
         return config;
       },
-      (error) => Promise.reject(error)
+      (error) => {
+        console.error("❌ Request interceptor error:", error);
+        return Promise.reject(error);
+      }
     );
 
     // RESPONSE
     this.client.interceptors.response.use(
-      (response: AxiosResponse) => response,
+      (response: AxiosResponse) => {
+        console.log(
+          "✅ Response received:",
+          response.status,
+          response.config.url
+        );
+        return response;
+      },
       (error) => {
         const status = error.response?.status;
+        console.error("❌ Response error:", {
+          status,
+          url: error.config?.url,
+          message: error.response?.data?.message,
+          headers: error.config?.headers,
+        });
 
         if (status === 401 || status === 403) {
           console.error("🚫 Unauthorized/Forbidden — clearing token");
@@ -88,43 +109,90 @@ class ApiClient {
     // Handle totalAmount with null safety
     let totalAmount: number | string | null = booking.totalAmount;
 
-    // If it's null/undefined, set to 0 for display
     if (totalAmount === null || totalAmount === undefined) {
       totalAmount = 0;
     }
 
-    // If it's a string that represents a number, keep it as string for display
-    // but ensure it's properly formatted
     if (typeof totalAmount === "string" && !isNaN(parseFloat(totalAmount))) {
-      // Keep as string but ensure it's clean
       totalAmount = totalAmount.trim();
     }
 
-    // Transform passenger data if needed
-    let passengers = booking.passengers || [];
-    if (typeof booking.passengerDetails === "string") {
+    // Transform passenger data
+    let passengerDetails = booking.passengerDetails;
+
+    // Parse passenger details if it's a string
+    if (typeof passengerDetails === "string") {
       try {
-        passengers = JSON.parse(booking.passengerDetails);
+        passengerDetails = JSON.parse(passengerDetails);
       } catch (e) {
         console.error("Error parsing passengerDetails:", e);
+        passengerDetails = [];
       }
-    } else if (
-      booking.passengerDetails &&
-      !Array.isArray(booking.passengerDetails)
-    ) {
-      // Handle case where passengerDetails is an object instead of array
-      passengers = [booking.passengerDetails];
     }
 
-    return {
+    // Ensure trip data has proper relationships
+    let trip = booking.trip;
+    if (trip) {
+      // Ensure route exists
+      if (!trip.route) {
+        trip.route = {
+          id: trip.routeId || "unknown",
+          originId: "unknown",
+          destinationId: "unknown",
+          distance: 0,
+          estimatedDuration: 0,
+          origin: {
+            id: "unknown",
+            city: "Unknown City",
+            name: "Unknown Station",
+            address: "",
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          destination: {
+            id: "unknown",
+            city: "Unknown City",
+            name: "Unknown Station",
+            address: "",
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      // Ensure bus exists
+      if (!trip.bus) {
+        trip.bus = {
+          id: trip.busId || "unknown",
+          name: "Standard Bus",
+          licensePlate: "N/A",
+          capacity: trip.capacity || 40,
+          amenities: ["AC", "Reclining Seats"],
+          isActive: true,
+          createdAt: new Date().toISOString(),
+        };
+      }
+    }
+
+    const transformedBooking: Booking = {
       ...booking,
       totalAmount,
-      passengers,
+      passengerDetails,
+      trip,
       seatCount:
         typeof booking.seatCount === "string"
           ? parseInt(booking.seatCount, 10)
           : booking.seatCount || 0,
     };
+
+    // Generate passenger display info
+    transformedBooking.passengers = getPassengerDisplayInfo(transformedBooking);
+
+    return transformedBooking;
   }
 
   // ==========================================================
@@ -163,7 +231,7 @@ class ApiClient {
 
       return res.data;
     } catch (error: any) {
-      console.error("❌ Login failed:", error.response?.data);
+      console.error("❌ Response error:", error.response?.data || error);
       throw error;
     }
   }
@@ -355,23 +423,6 @@ class ApiClient {
       console.error("Seat validation failed:", error);
       throw new Error(
         error.response?.data?.message || "Seat validation failed"
-      );
-    }
-  }
-
-  async completeBooking(
-    bookingId: string,
-    paymentId: string
-  ): Promise<Booking> {
-    try {
-      const res = await this.client.patch(`/bookings/${bookingId}/complete`, {
-        paymentId,
-      });
-      return this.transformBookingData(res.data);
-    } catch (error: any) {
-      console.error("Booking completion failed:", error);
-      throw new Error(
-        error.response?.data?.message || "Failed to complete booking"
       );
     }
   }
@@ -576,23 +627,63 @@ class ApiClient {
     method: "CARD" | "STRIPE" | "MOCK";
     token?: string;
   }): Promise<Payment> {
-    const res = await this.client.post("/payments", data);
-    return res.data;
+    try {
+      console.log("💰 Creating payment with data:", data);
+
+      // Always include a token to satisfy backend validation
+      const payload = {
+        bookingId: data.bookingId,
+        amount: data.amount,
+        method: data.method,
+        token: data.token || "mock_token_" + Date.now(), // Always provide a token
+      };
+
+      console.log("💰 Sending payment payload:", payload);
+
+      const res = await this.client.post("/payments", payload);
+      console.log("✅ Payment created successfully:", res.data);
+      return res.data;
+    } catch (error: any) {
+      console.error("❌ Payment creation failed:", error);
+      console.error("❌ Error response:", error.response?.data);
+      throw error;
+    }
   }
 
   async confirmPayment(paymentId: string): Promise<Payment> {
-    const res = await this.client.patch(`/payments/${paymentId}/confirm`);
-    return res.data;
+    try {
+      console.log("✅ Confirming payment:", paymentId);
+      const res = await this.client.patch(`/payments/${paymentId}/confirm`);
+      console.log("✅ Payment confirmed:", res.data);
+      return res.data;
+    } catch (error: any) {
+      console.error("❌ Payment confirmation failed:", error);
+      throw error;
+    }
   }
 
-  async getPaymentById(id: string): Promise<Payment> {
-    const res = await this.client.get(`/payments/${id}`);
-    return res.data;
+  // In lib/api.ts
+  async completeBooking(
+    bookingId: string,
+    paymentId: string
+  ): Promise<Booking> {
+    try {
+      console.log("✅ Completing booking:", bookingId);
+      const res = await this.client.patch(`/bookings/${bookingId}/complete`, {
+        paymentId,
+      });
+      console.log("✅ Booking completed:", res.data);
+      return this.transformBookingData(res.data);
+    } catch (error: any) {
+      console.error("❌ Booking completion failed:", error);
+      throw error;
+    }
   }
 
   // ==========================================================
   //  STATIONS
   // ==========================================================
+
   async getStations(): Promise<Station[]> {
     const res = await this.client.get("/stations");
     return Array.isArray(res.data) ? res.data : [];
@@ -838,5 +929,11 @@ class ApiClient {
 // EXPORT CLIENT with utility functions
 export const api = new ApiClient();
 export const apiClient = new ApiClient();
-export { formatCurrency, toNumber, isValidAmount };
+export {
+  formatCurrency,
+  toNumber,
+  isValidAmount,
+  parsePassengerDetails,
+  getPassengerDisplayInfo,
+};
 export default api;

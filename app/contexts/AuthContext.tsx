@@ -247,26 +247,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const register = async (userData: RegisterPayload): Promise<User> => {
-    // Convert frontend role to backend format for API call
-    const backendUserData = {
-      ...userData,
-      role: userData.role.toUpperCase() as any,
-    };
-
-    const res = await api.signUp(backendUserData);
+    // Don't trim the role here - let the backend handle it or handle it in the form submission
+    const res = await api.signUp(userData);
 
     if (!res.user) {
       throw new Error("Registration failed — user not returned");
     }
 
-    // Convert backend role to frontend format
     const formattedUser = {
       ...res.user,
       role: convertRoleToFrontend(res.user.role),
     };
 
     if (res.access_token) {
-      // Set the auth token using our helper function
       setAuthToken(res.access_token);
       setUser(formattedUser);
       setIsAuthenticated(true);
